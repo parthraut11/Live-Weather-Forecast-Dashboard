@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Widget</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #f7f7f7;
+        }
+        form {
+            margin: 20px 0;
+        }
+        input, button {
+            padding: 10px;
+            margin: 10px 0;
+            width: 100%;
+            font-size: 16px;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #weatherOutput {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #e0f7fa;
+            font-size: 18px;
+            color: #00796b;
+        }
+        #error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Weather Widget</h1>
+    <form id="weatherForm">
+        <label for="location">Enter Location:</label>
+        <input type="text" id="location" name="location" placeholder="City name" required>
+        <button type="submit">Get Weather</button>
+    </form>
+
+    <div id="weatherOutput"></div>
+    <div id="error"></div>
+
+    <script>
+        document.getElementById('weatherForm').addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent form submission
+
+            const location = document.getElementById('location').value; // Get input location
+            const apiKey = 'eadfa2f3f744f610d67bec46c63f9bdb'; // Replace with your OpenWeatherMap API key
+            const apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${location}&appid=${apiKey}&units=metric`;
+
+            // Fetch weather data from OpenWeatherMap API
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.cod === 200) { // Successful response
+                        const temp = data.main.temp;
+                        const weather = data.weather[0].description;
+                        const city = data.name;
+                        const country = data.sys.country;
+
+                        // Display the weather data
+                        document.getElementById('weatherOutput').innerHTML = `
+                            <h3>Weather in ${city}, ${country}</h3>
+                            <p>Temperature: ${temp}°C</p>
+                            <p>Conditions: ${weather}</p>
+                        `;
+                        document.getElementById('error').innerHTML = ""; // Clear any previous errors
+                    } else {
+                        // Handle errors (e.g., location not found)
+                        document.getElementById('error').innerHTML = "Location not found. Please try again.";
+                        document.getElementById('weatherOutput').innerHTML = "";
+                    }
+                })
+                .catch(error => {
+                    // Handle network or other errors
+                    document.getElementById('error').innerHTML = "Error fetching weather data. Please try again.";
+                    document.getElementById('weatherOutput').innerHTML = "";
+                });
+        });
+    </script>
+
+</body>
+</html>

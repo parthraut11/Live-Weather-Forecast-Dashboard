@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   
+    <title>5-Day Weather Forecast</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #f7f7f7;
+        }
+        form {
+            margin: 20px 0;
+        }
+        input, button {
+            padding: 10px;
+            margin: 10px 0;
+            width: 100%;
+            font-size: 16px;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .forecast {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            background-color: #e0f7fa;
+            font-size: 18px;
+            color: #00796b;
+        }
+        .day {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #00796b;
+            padding-bottom: 10px;
+        }
+        .date {
+            font-weight: bold;
+        }
+        #error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>5-Day Weather Forecast</h1>
+    <form id="weatherForm">
+        <label for="location">Enter Location:</label>
+        <input type="text" id="location" name="location" placeholder="City name" required>
+        <button type="submit">Get Forecast</button>
+    </form>
+
+    <div id="forecastOutput" class="forecast"></div>
+    <div id="error"></div>
+
+    <script>
+        document.getElementById('weatherForm').addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent form submission
+
+            const location = document.getElementById('location').value; // Get input location
+            const apiKey = 'eadfa2f3f744f610d67bec46c63f9bdb'; // Replace with your OpenWeatherMap API key
+            const apiUrl = `https://api.openweathermap.org/data/2.5/forecast?q=${location}&appid=${apiKey}&units=metric`;
+
+            // Fetch weather data from OpenWeatherMap API
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.cod === "200") { // Successful response
+                        const forecasts = data.list; // 3-hour intervals
+                        const dailyForecasts = {};
+
+                        // Aggregate data by day
+                        forecasts.forEach(forecast => {
+                            const date = new Date(forecast.dt * 1000).toISOString().split('T')[0]; // YYYY-MM-DD
+                            if (!dailyForecasts[date]) {
+                                dailyForecasts[date] = {
+                                    temp: 0,
+                                    weather: [],
+                                    count: 0,
+                                    minTemp: forecast.main.temp_min,
+                                    maxTemp: forecast.main.temp_max,
+                                };
+                            }
+                            dailyForecasts[date].temp += forecast.main.temp;
+                            dailyForecasts[date].weather.push(forecast.weather[0].description);
+                            dailyForecasts[date].count += 1;
+                        });
+
+                        // Generate output
+                        let output = '';
+                        Object.keys(dailyForecasts).slice(0, 5).forEach(date => { // Limit to 5 days
+                            const avgTemp = dailyForecasts[date].temp / dailyForecasts[date].count;
+                            const weatherDescription = dailyForecasts[date].weather[0]; // Use the first weather description
+                            const minTemp = dailyForecasts[date].minTemp;
+                            const maxTemp = dailyForecasts[date].maxTemp;
+                            output += `
+                                <div class="day">
+                                    <p class="date">${new Date(date).toDateString()}</p>
+                                    <p>Average Temperature: ${avgTemp.toFixed(1)}°C</p>
+                                    <p>Weather: ${weatherDescription}</p>
+                                    <p>Min Temperature: ${minTemp.toFixed(1)}°C</p>
+                                    <p>Max Temperature: ${maxTemp.toFixed(1)}°C</p>
+                                </div>
+                            `;
+                        });
+
+                        document.getElementById('forecastOutput').innerHTML = output;
+                        document.getElementById('error').innerHTML = ""; // Clear any previous errors
+                    } else {
+                        // Handle errors (e.g., location not found)
+                        document.getElementById('error').innerHTML = "Location not found. Please try again.";
+                        document.getElementById('forecastOutput').innerHTML = "";
+                    }
+                })
+                .catch(error => {
+                    // Handle network or other errors
+                    document.getElementById('error').innerHTML = "Error fetching weather data. Please try again.";
+                    document.getElementById('forecastOutput').innerHTML = "";
+                });
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Today's Weather</title>
+    <link rel="stylesheet" href="todayweather.css">
+    
+</head>
+<body>
+
+    <h1>Today's Weather</h1>
+    <form id="weatherForm">
+        <label for="location">Enter Location:</label>
+        <input type="text" id="location" name="location" placeholder="City name" required>
+        <button type="submit">Get Weather</button>
+    </form>
+
+    <div id="weatherOutput" class="weather-card"></div>
+    <div id="error"></div>
+
+    <script>
+        document.getElementById('weatherForm').addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent form submission
+
+            const location = document.getElementById('location').value; // Get input location
+            const apiKey = 'eadfa2f3f744f610d67bec46c63f9bdb'; // Replace with your OpenWeatherMap API key
+            const apiUrl = `https://api.openweathermap.org/data/2.5/weather?q=${location}&appid=${apiKey}&units=metric`;
+
+            // Fetch weather data from OpenWeatherMap API
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.cod === 200) { // Successful response
+                        const weather = data.weather[0];
+                        const main = data.main;
+                        const wind = data.wind;
+                        const rain = data.rain || { '1h': 0 };
+                        
+                        // Generate output
+                        const output = `
+                            <div class="card">
+                                <p class="city">${data.name}, ${data.sys.country}</p>
+                                <p class="weather">${weather.description.charAt(0).toUpperCase() + weather.description.slice(1)}</p>
+                                <p class="temperature">Temperature: ${main.temp.toFixed(1)}°C</p>
+                                <p class="rainfall">Rainfall: ${rain['1h'].toFixed(1)} mm</p>
+                                <p class="windspeed">Wind Speed: ${wind.speed.toFixed(1)} m/s</p>
+                                <p class="humidity">Humidity: ${main.humidity}%</p>
+                            </div>
+                        `;
+
+                        document.getElementById('weatherOutput').innerHTML = output;
+                        document.getElementById('error').innerHTML = ""; // Clear any previous errors
+                    } else {
+                        // Handle errors (e.g., location not found)
+                        document.getElementById('error').innerHTML = "Location not found. Please try again.";
+                        document.getElementById('weatherOutput').innerHTML = "";
+                    }
+                })
+                .catch(error => {
+                    // Handle network or other errors
+                    document.getElementById('error').innerHTML = "Error fetching weather data. Please try again.";
+                    document.getElementById('weatherOutput').innerHTML = "";
+                });
+        });
+    </script>
+<p><a href="file:///C:/Users/Parth%20Raut/OneDrive/Desktop/weather%20expt/indexweathercssint4.html"><button>Get Forecast</button></p>
+</body>
+</html>
